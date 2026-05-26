@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+   <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Pro — Gestão Financeira & Estoque</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #1a2e45;
+    --navy3: #1e3a5f;
+    --blue: #1565c0;
+    --blue2: #1976d2;
+    --blue3: #2196f3;
+    --blue4: #64b5f6;
+    --cyan: #0097a7;
+    --cyan2: #00bcd4;
+    --teal: #004d60;
+    --accent: #00e5ff;
+    --gold: #ffd54f;
+    --gold2: #ffb300;
+    --success: #00c853;
+    --success2: #69f0ae;
+    --warning: #ff6d00;
+    --warning2: #ffab40;
+    --danger: #d50000;
+    --danger2: #ff5252;
+    --text: #e8f0fe;
+    --text2: #b0bec5;
+    --text3: #607d8b;
+    --surface: #152035;
+    --surface2: #1c2d45;
+    --surface3: #243550;
+    --border: rgba(100,181,246,0.15);
+    --border2: rgba(100,181,246,0.3);
+    --radius: 12px;
+    --radius2: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--navy); color: var(--text); min-height: 100vh; display: flex; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px; min-height: 100vh; background: var(--navy2);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+    transition: transform 0.3s;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .brand {
+    font-size: 20px; font-weight: 700; color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .sidebar-logo .brand span { color: var(--blue4); }
+  .sidebar-logo .tagline { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .nav-section { padding: 16px 12px 8px; font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+    margin: 2px 8px; border-radius: var(--radius2); cursor: pointer;
+    font-size: 14px; color: var(--text2); transition: all 0.2s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--surface3); color: var(--text); }
+  .nav-item.active { background: linear-gradient(135deg, var(--blue), var(--navy3)); color: #fff; }
+  .nav-item.active .ti { color: var(--accent); }
+  .nav-item .ti { font-size: 18px; }
+  .nav-badge {
+    margin-left: auto; background: var(--danger); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 6px;
+    border-radius: 10px; min-width: 18px; text-align: center;
+  }
+  .sidebar-bottom {
+    margin-top: auto; padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .company-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius2); padding: 12px; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .company-card:hover { border-color: var(--border2); }
+  .company-card .cname { font-size: 13px; font-weight: 600; }
+  .company-card .ctype { font-size: 11px; color: var(--text3); }
+  .company-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+  /* MAIN */
+  .main { margin-left: 240px; flex: 1; min-height: 100vh; }
+  .topbar {
+    background: var(--navy2); border-bottom: 1px solid var(--border);
+    padding: 0 28px; height: 60px; display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title { font-size: 18px; font-weight: 600; flex: 1; }
+  .topbar-title span { color: var(--text3); font-weight: 400; font-size: 14px; margin-left: 8px; }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+    border-radius: var(--radius2); font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.2s; text-decoration: none;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue2); transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+  .btn-outline:hover { background: var(--surface); color: var(--text); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b71c1c; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #00a040; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--border);
+    cursor: pointer; color: var(--text2); transition: all 0.2s; position: relative;
+  }
+  .icon-btn:hover { background: var(--surface2); color: var(--text); }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px; background: var(--danger); border-radius: 50%;
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 28px; }
+  .page.active { display: block; }
+
+  /* STATS GRID */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    position: relative; overflow: hidden; transition: transform 0.2s, border-color 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); border-color: var(--border2); }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .stat-card.blue::before { background: var(--blue3); }
+  .stat-card.cyan::before { background: var(--cyan2); }
+  .stat-card.gold::before { background: var(--gold2); }
+  .stat-card.green::before { background: var(--success); }
+  .stat-card.red::before { background: var(--danger2); }
+  .stat-label { font-size: 12px; color: var(--text3); font-weight: 500; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .stat-change { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .stat-change.up { color: var(--success2); }
+  .stat-change.down { color: var(--danger2); }
+  .stat-icon {
+    position: absolute; right: 16px; top: 20px;
+    font-size: 32px; opacity: 0.15;
+  }
+
+  /* CHARTS GRID */
+  .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .charts-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .card-subtitle { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(100,181,246,0.07); vertical-align: middle; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  }
+  .badge-success { background: rgba(0,200,83,0.15); color: var(--success2); }
+  .badge-warning { background: rgba(255,109,0,0.15); color: var(--warning2); }
+  .badge-danger { background: rgba(213,0,0,0.15); color: var(--danger2); }
+  .badge-info { background: rgba(33,150,243,0.15); color: var(--blue4); }
+  .badge-gray { background: rgba(96,125,139,0.2); color: var(--text2); }
+
+  /* ALERTS */
+  .alert {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; border-radius: var(--radius2);
+    margin-bottom: 10px; border: 1px solid;
+  }
+  .alert-warning { background: rgba(255,109,0,0.1); border-color: rgba(255,109,0,0.3); color: var(--warning2); }
+  .alert-danger { background: rgba(213,0,0,0.1); border-color: rgba(213,0,0,0.3); color: var(--danger2); }
+  .alert-success { background: rgba(0,200,83,0.1); border-color: rgba(0,200,83,0.3); color: var(--success2); }
+  .alert-text { flex: 1; }
+  .alert-title { font-weight: 600; font-size: 13px; }
+  .alert-desc { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+  .alert .ti { font-size: 20px; margin-top: 1px; }
+
+  /* MODALS */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 1000;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--navy2); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 28px; width: 500px; max-width: 95vw;
+    max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1} }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-close { cursor: pointer; color: var(--text3); font-size: 20px; padding: 4px; border-radius: 6px; transition: color 0.2s; }
+  .modal-close:hover { color: var(--text); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+  .form-control {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius2); padding: 9px 12px; color: var(--text);
+    font-size: 14px; transition: border-color 0.2s; outline: none;
+  }
+  .form-control:focus { border-color: var(--blue3); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius2); padding: 8px 12px; margin-bottom: 16px;
+  }
+  .search-bar .ti { color: var(--text3); }
+  .search-bar input { background: none; border: none; color: var(--text); font-size: 14px; flex: 1; outline: none; }
+  .search-bar input::placeholder { color: var(--text3); }
+
+  /* PROGRESS */
+  .progress { background: var(--surface3); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 4px; transition: width 0.5s; }
+
+  /* NOTIFICATION PANEL */
+  .notif-panel {
+    position: fixed; right: 20px; bottom: 20px; width: 340px;
+    z-index: 500; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .notif-toast {
+    background: var(--navy2); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 14px 16px;
+    display: flex; align-items: flex-start; gap: 10px;
+    box-shadow: var(--shadow); pointer-events: all;
+    animation: toastIn 0.3s ease;
+  }
+  @keyframes toastIn { from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1} }
+  .notif-toast.leaving { animation: toastOut 0.3s ease forwards; }
+  @keyframes toastOut { to{transform:translateX(100%);opacity:0} }
+  .notif-toast .ti { font-size: 20px; margin-top: 1px; }
+  .notif-toast.warn .ti { color: var(--warning2); }
+  .notif-toast.err .ti { color: var(--danger2); }
+  .notif-toast.ok .ti { color: var(--success2); }
+  .notif-close { margin-left: auto; cursor: pointer; color: var(--text3); font-size: 16px; }
+  .notif-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .notif-msg { font-size: 12px; color: var(--text2); }
+
+  /* ACCOUNT CARDS */
+  .account-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+  .account-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .account-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .account-card.selected { border-color: var(--blue3); }
+  .account-card .acc-bank { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+  .account-card .acc-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .account-card .acc-balance { font-size: 22px; font-weight: 700; color: var(--success2); }
+  .account-card .acc-type { font-size: 11px; color: var(--text3); margin-top: 8px; }
+  .account-card .acc-status { position: absolute; top: 14px; right: 14px; }
+  .acc-stripe {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  }
+
+  /* TOGGLE */
+  .toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: var(--surface3); border-radius: 11px; transition: 0.3s;
+  }
+  .toggle-slider:before {
+    content: ''; position: absolute; height: 16px; width: 16px;
+    left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s;
+  }
+  input:checked + .toggle-slider { background: var(--blue3); }
+  input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  /* INVENTORY STOCK BAR */
+  .stock-bar { display: flex; align-items: center; gap: 8px; }
+  .stock-bar .bar { flex: 1; }
+  .stock-num { font-size: 12px; font-weight: 600; min-width: 28px; text-align: right; }
+
+  /* RESPONSIVE HELPERS */
+  .row { display: flex; gap: 16px; margin-bottom: 24px; }
+  .col-2 { flex: 2; }
+  .col-1 { flex: 1; }
+
+  /* TABS in cards */
+  .mini-tabs { display: flex; gap: 4px; margin-bottom: 16px; }
+  .mini-tab {
+    padding: 5px 12px; border-radius: 6px; font-size: 12px;
+    cursor: pointer; color: var(--text3); transition: all 0.2s;
+  }
+  .mini-tab.active { background: var(--blue); color: #fff; }
+  .mini-tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--text3); }
+  .empty-state .ti { font-size: 48px; opacity: 0.3; display: block; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* QUICK ACTIONS */
+  .quick-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+  .quick-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius2); padding: 14px; text-align: center;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .quick-btn:hover { background: var(--surface2); border-color: var(--border2); transform: translateY(-2px); }
+  .quick-btn .ti { font-size: 24px; display: block; margin-bottom: 6px; color: var(--blue4); }
+  .quick-btn span { font-size: 12px; color: var(--text2); }
+
+  select.form-control option { background: var(--navy2); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">Finance<span>Flow</span></div>
+    <div class="tagline">Gestão Financeira & Estoque</div>
+  </div>
+
+  <div class="nav-section">Principal</div>
+  <div class="nav-item active" onclick="navigate('dashboard', this)">
+    <i class="ti ti-dashboard"></i> Dashboard
+  </div>
+  <div class="nav-item" onclick="navigate('relatorios', this)">
+    <i class="ti ti-chart-bar"></i> Relatórios
+  </div>
+
+  <div class="nav-section">Financeiro</div>
+  <div class="nav-item" onclick="navigate('contas', this)">
+    <i class="ti ti-building-bank"></i> Contas
+  </div>
+  <div class="nav-item" onclick="navigate('transacoes', this)">
+    <i class="ti ti-arrows-exchange"></i> Transações
+  </div>
+  <div class="nav-item" onclick="navigate('fluxo', this)">
+    <i class="ti ti-wave-sine"></i> Fluxo de Caixa
+  </div>
+
+  <div class="nav-section">Estoque</div>
+  <div class="nav-item" onclick="navigate('produtos', this)">
+    <i class="ti ti-package"></i> Produtos
+    <span class="nav-badge" id="badge-estoque">0</span>
+  </div>
+  <div class="nav-item" onclick="navigate('alertas', this)">
+    <i class="ti ti-bell-ringing"></i> Alertas
+    <span class="nav-badge" id="badge-alertas">0</span>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="company-card" onclick="navigate('contas', document.querySelector('.nav-item:nth-child(7)'))">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span class="company-dot"></span>
+        <span style="font-size:11px;color:var(--text3)">Conectado</span>
+      </div>
+      <div class="cname" id="company-name">Empresa Ltda.</div>
+      <div class="ctype">CNPJ: 12.345.678/0001-99</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard <span id="page-date"></span></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="openModal('modal-notif')" title="Notificações">
+        <i class="ti ti-bell"></i>
+        <span class="notif-dot" id="notif-dot"></span>
+      </div>
+      <div class="icon-btn" onclick="refreshData()" title="Atualizar">
+        <i class="ti ti-refresh" id="refresh-icon"></i>
+      </div>
+      <button class="btn btn-primary" onclick="openQuickAdd()">
+        <i class="ti ti-plus"></i> Novo
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card blue">
+        <i class="ti ti-cash stat-icon"></i>
+        <div class="stat-label">Receita Total</div>
+        <div class="stat-value" id="stat-receita">R$ 0</div>
+        <div class="stat-change up" id="stat-receita-change"><i class="ti ti-trending-up"></i> 0%</div>
+      </div>
+      <div class="stat-card cyan">
+        <i class="ti ti-credit-card stat-icon"></i>
+        <div class="stat-label">Despesas</div>
+        <div class="stat-value" id="stat-despesas">R$ 0</div>
+        <div class="stat-change down" id="stat-despesas-change"><i class="ti ti-trending-down"></i> 0%</div>
+      </div>
+      <div class="stat-card gold">
+        <i class="ti ti-chart-line stat-icon"></i>
+        <div class="stat-label">Lucro Líquido</div>
+        <div class="stat-value" id="stat-lucro">R$ 0</div>
+        <div class="stat-change up"><i class="ti ti-trending-up"></i> —</div>
+      </div>
+      <div class="stat-card green">
+        <i class="ti ti-package stat-icon"></i>
+        <div class="stat-label">Itens em Estoque</div>
+        <div class="stat-value" id="stat-estoque">0</div>
+        <div class="stat-change" id="stat-estoque-alerta"><i class="ti ti-alert-triangle"></i> 0 alertas</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Receitas vs Despesas</div>
+            <div class="card-subtitle">Últimos 6 meses</div>
+          </div>
+          <div class="mini-tabs">
+            <div class="mini-tab active" onclick="toggleChartView(this,'mensal')">Mensal</div>
+            <div class="mini-tab" onclick="toggleChartView(this,'semanal')">Semanal</div>
+          </div>
+        </div>
+        <div style="position:relative;height:240px">
+          <canvas id="chartRecDesp" role="img" aria-label="Gráfico de receitas e despesas mensais">Dados financeiros mensais</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Distribuição de Gastos</div>
+        </div>
+        <div style="position:relative;height:200px">
+          <canvas id="chartPizza" role="img" aria-label="Distribuição de gastos por categoria">Gastos por categoria</canvas>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px" id="pizza-legend"></div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="quick-grid">
+      <div class="quick-btn" onclick="openModal('modal-transacao')">
+        <i class="ti ti-plus"></i>
+        <span>Nova Transação</span>
+      </div>
+      <div class="quick-btn" onclick="openModal('modal-produto')">
+        <i class="ti ti-package"></i>
+        <span>Cadastrar Produto</span>
+      </div>
+      <div class="quick-btn" onclick="openModal('modal-conta')">
+        <i class="ti ti-building-bank"></i>
+        <span>Nova Conta</span>
+      </div>
+      <div class="quick-btn" onclick="navigate('relatorios', null)">
+        <i class="ti ti-file-analytics"></i>
+        <span>Gerar Relatório</span>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="row">
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Últimas Transações</div>
+            <button class="btn btn-outline btn-sm" onclick="navigate('transacoes',null)">Ver todas</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Valor</th><th>Status</th></tr></thead>
+              <tbody id="tbody-recent"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-1">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Alertas de Estoque</div>
+            <span class="badge badge-danger" id="alert-count-badge">0</span>
+          </div>
+          <div id="alert-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RELATÓRIOS ===== -->
+  <div class="page" id="page-relatorios">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card blue"><i class="ti ti-trending-up stat-icon"></i><div class="stat-label">Margem de Lucro</div><div class="stat-value" id="rel-margem">0%</div></div>
+      <div class="stat-card gold"><i class="ti ti-coin stat-icon"></i><div class="stat-label">Ticket Médio</div><div class="stat-value" id="rel-ticket">R$ 0</div></div>
+      <div class="stat-card green"><i class="ti ti-rotate stat-icon"></i><div class="stat-label">Giro de Estoque</div><div class="stat-value" id="rel-giro">0x</div></div>
+    </div>
+    <div class="charts-grid-3">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Receitas por Mês</div></div>
+        <div style="position:relative;height:200px"><canvas id="chartBarRec" role="img" aria-label="Receitas mensais">Receitas</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Estoque por Categoria</div></div>
+        <div style="position:relative;height:200px"><canvas id="chartEstCat" role="img" aria-label="Estoque por categoria">Estoque</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Fluxo Acumulado</div></div>
+        <div style="position:relative;height:200px"><canvas id="chartAcum" role="img" aria-label="Fluxo acumulado">Fluxo</canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Relatório Detalhado</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select class="form-control" style="width:140px" id="rel-periodo">
+            <option>Este mês</option><option>Trimestre</option><option>Semestre</option><option>Ano</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="exportarRelatorio()"><i class="ti ti-download"></i> Exportar</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Período</th><th>Receitas</th><th>Despesas</th><th>Lucro</th><th>Margem</th><th>Estoque</th></tr></thead>
+          <tbody id="tbody-relatorio"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONTAS ===== -->
+  <div class="page" id="page-contas">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div>
+        <div style="font-size:20px;font-weight:600">Contas da Empresa</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:2px">Gerencie todas as contas bancárias e financeiras</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-conta')"><i class="ti ti-plus"></i> Nova Conta</button>
+    </div>
+    <div class="account-grid" id="account-grid"></div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Extrato Consolidado</div>
+        <select class="form-control" style="width:160px" id="sel-conta-extrato" onchange="renderExtrato()">
+          <option value="">Todas as contas</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Descrição</th><th>Conta</th><th>Tipo</th><th>Valor</th><th>Saldo</th></tr></thead>
+          <tbody id="tbody-extrato"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TRANSAÇÕES ===== -->
+  <div class="page" id="page-transacoes">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div style="font-size:20px;font-weight:600">Transações</div>
+      <button class="btn btn-primary" onclick="openModal('modal-transacao')"><i class="ti ti-plus"></i> Nova Transação</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:16px">
+      <div class="search-bar" style="flex:1;margin:0">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="Buscar transação..." id="search-trans" oninput="filterTransacoes()">
+      </div>
+      <select class="form-control" style="width:150px" id="filter-tipo" onchange="filterTransacoes()">
+        <option value="">Todos os tipos</option><option value="receita">Receitas</option><option value="despesa">Despesas</option>
+      </select>
+      <select class="form-control" style="width:160px" id="filter-cat" onchange="filterTransacoes()">
+        <option value="">Todas categorias</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Descrição</th><th>Categoria</th><th>Conta</th><th>Data</th><th>Tipo</th><th>Valor</th><th>Ações</th></tr></thead>
+          <tbody id="tbody-transacoes"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FLUXO DE CAIXA ===== -->
+  <div class="page" id="page-fluxo">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card blue"><i class="ti ti-arrow-up stat-icon"></i><div class="stat-label">Entradas</div><div class="stat-value" id="fc-entradas">R$ 0</div></div>
+      <div class="stat-card red"><i class="ti ti-arrow-down stat-icon"></i><div class="stat-label">Saídas</div><div class="stat-value" id="fc-saidas">R$ 0</div></div>
+      <div class="stat-card gold"><i class="ti ti-wallet stat-icon"></i><div class="stat-label">Saldo Disponível</div><div class="stat-value" id="fc-saldo">R$ 0</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header"><div class="card-title">Fluxo de Caixa — Últimos 30 dias</div></div>
+      <div style="position:relative;height:280px"><canvas id="chartFluxo" role="img" aria-label="Fluxo de caixa diário">Fluxo diário</canvas></div>
+    </div>
+    <div class="row">
+      <div class="col-1">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Projeção 30 dias</div></div>
+          <div style="position:relative;height:200px"><canvas id="chartProjecao" role="img" aria-label="Projeção de caixa">Projeção</canvas></div>
+        </div>
+      </div>
+      <div class="col-1">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Contas a Pagar/Receber</div></div>
+          <div id="list-pagar-receber"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PRODUTOS / ESTOQUE ===== -->
+  <div class="page" id="page-produtos">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div style="font-size:20px;font-weight:600">Produtos & Estoque</div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="openModal('modal-ajuste')"><i class="ti ti-adjustments"></i> Ajuste de Estoque</button>
+        <button class="btn btn-primary" onclick="openModal('modal-produto')"><i class="ti ti-plus"></i> Novo Produto</button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <i class="ti ti-search"></i>
+      <input type="text" placeholder="Buscar produto, categoria, SKU..." id="search-prod" oninput="filterProdutos()">
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Produto</th><th>SKU</th><th>Categoria</th><th>Preço</th><th>Custo</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="tbody-produtos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ALERTAS ===== -->
+  <div class="page" id="page-alertas">
+    <div style="font-size:20px;font-weight:600;margin-bottom:20px">Central de Alertas</div>
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card red"><i class="ti ti-alert-circle stat-icon"></i><div class="stat-label">Estoque Zerado</div><div class="stat-value" id="alerta-zero">0</div></div>
+      <div class="stat-card gold"><i class="ti ti-alert-triangle stat-icon"></i><div class="stat-label">Estoque Baixo</div><div class="stat-value" id="alerta-baixo">0</div></div>
+      <div class="stat-card green"><i class="ti ti-circle-check stat-icon"></i><div class="stat-label">OK</div><div class="stat-value" id="alerta-ok">0</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Alertas Ativos</div>
+        <button class="btn btn-outline btn-sm" onclick="marcarTodosLidos()"><i class="ti ti-check"></i> Marcar todos como lido</button>
+      </div>
+      <div id="alertas-list"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Modal Transação -->
+<div class="modal-overlay" id="modal-transacao">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nova Transação</div>
+      <span class="modal-close" onclick="closeModal('modal-transacao')"><i class="ti ti-x"></i></span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo</label>
+      <select class="form-control" id="t-tipo">
+        <option value="receita">Receita</option>
+        <option value="despesa">Despesa</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input type="text" class="form-control" id="t-descricao" placeholder="Ex: Venda de produto X">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Valor (R$)</label>
+        <input type="number" class="form-control" id="t-valor" placeholder="0,00" min="0" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Data</label>
+        <input type="date" class="form-control" id="t-data">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Categoria</label>
+        <select class="form-control" id="t-categoria">
+          <option>Vendas</option><option>Serviços</option><option>Fornecedores</option>
+          <option>Salários</option><option>Aluguel</option><option>Marketing</option>
+          <option>Utilities</option><option>Impostos</option><option>Outros</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Conta</label>
+        <select class="form-control" id="t-conta"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observação (opcional)</label>
+      <textarea class="form-control" id="t-obs" rows="2" placeholder="Detalhes adicionais..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-transacao')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarTransacao()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Produto -->
+<div class="modal-overlay" id="modal-produto">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Cadastrar Produto</div>
+      <span class="modal-close" onclick="closeModal('modal-produto')"><i class="ti ti-x"></i></span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nome do Produto</label>
+      <input type="text" class="form-control" id="p-nome" placeholder="Ex: Notebook Dell i5">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">SKU / Código</label>
+        <input type="text" class="form-control" id="p-sku" placeholder="NB-001">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoria</label>
+        <select class="form-control" id="p-categoria">
+          <option>Eletrônicos</option><option>Informática</option><option>Vestuário</option>
+          <option>Alimentos</option><option>Ferramentas</option><option>Escritório</option><option>Outros</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Preço de Venda (R$)</label>
+        <input type="number" class="form-control" id="p-preco" placeholder="0,00" min="0" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Custo (R$)</label>
+        <input type="number" class="form-control" id="p-custo" placeholder="0,00" min="0" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Qtd. em Estoque</label>
+        <input type="number" class="form-control" id="p-estoque" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Qtd. Mínima (Alerta)</label>
+        <input type="number" class="form-control" id="p-minimo" placeholder="5" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fornecedor</label>
+      <input type="text" class="form-control" id="p-fornecedor" placeholder="Nome do fornecedor">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-produto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarProduto()"><i class="ti ti-check"></i> Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Conta Bancária -->
+<div class="modal-overlay" id="modal-conta">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Cadastrar Conta</div>
+      <span class="modal-close" onclick="closeModal('modal-conta')"><i class="ti ti-x"></i></span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nome da Conta</label>
+      <input type="text" class="form-control" id="c-nome" placeholder="Ex: Conta Corrente Principal">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Banco</label>
+        <select class="form-control" id="c-banco">
+          <option>Banco do Brasil</option><option>Bradesco</option><option>Itaú</option>
+          <option>Santander</option><option>Caixa Econômica</option><option>Nubank</option>
+          <option>Inter</option><option>Sicredi</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-control" id="c-tipo">
+          <option value="corrente">Conta Corrente</option>
+          <option value="poupanca">Poupança</option>
+          <option value="investimento">Investimento</option>
+          <option value="caixa">Caixa Físico</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Agência</label>
+        <input type="text" class="form-control" id="c-agencia" placeholder="0000-0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Conta</label>
+        <input type="text" class="form-control" id="c-numero" placeholder="00000-0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Saldo Inicial (R$)</label>
+      <input type="number" class="form-control" id="c-saldo" placeholder="0,00" min="0" step="0.01">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-conta')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarConta()"><i class="ti ti-check"></i> Conectar Conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajuste Estoque -->
+<div class="modal-overlay" id="modal-ajuste">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Ajuste de Estoque</div>
+      <span class="modal-close" onclick="closeModal('modal-ajuste')"><i class="ti ti-x"></i></span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Produto</label>
+      <select class="form-control" id="aj-produto"></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tipo de Ajuste</label>
+        <select class="form-control" id="aj-tipo">
+          <option value="entrada">Entrada</option>
+          <option value="saida">Saída</option>
+          <option value="inventario">Inventário (Definir valor)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantidade</label>
+        <input type="number" class="form-control" id="aj-qtd" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Motivo</label>
+      <input type="text" class="form-control" id="aj-motivo" placeholder="Ex: Compra de fornecedor, Venda, Perda...">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-ajuste')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarAjuste()"><i class="ti ti-check"></i> Confirmar Ajuste</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Notificações -->
+<div class="modal-overlay" id="modal-notif">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Notificações</div>
+      <span class="modal-close" onclick="closeModal('modal-notif')"><i class="ti ti-x"></i></span>
+    </div>
+    <div id="modal-notif-list"></div>
+  </div>
+</div>
+
+<!-- TOAST PANEL -->
+<div class="notif-panel" id="notif-panel"></div>
+
+<script>
+/* ===== DATA STORE ===== */
+let store = {
+  transacoes: [],
+  produtos: [],
+  contas: [],
+  notificacoes: []
+};
+
+/* ===== SEED DATA ===== */
+function seedData() {
+  store.contas = [
+    {id:1, nome:'Conta Corrente', banco:'Bradesco', tipo:'corrente', agencia:'1234-5', numero:'56789-0', saldo:45800.00, cor:'#1976d2'},
+    {id:2, nome:'Conta Poupança', banco:'Itaú', tipo:'poupanca', agencia:'0987-1', numero:'12345-6', saldo:12300.50, cor:'#0097a7'},
+    {id:3, nome:'Caixa Físico', banco:'—', tipo:'caixa', agencia:'—', numero:'—', saldo:3200.00, cor:'#388e3c'}
+  ];
+
+  const cats = ['Vendas','Serviços','Fornecedores','Salários','Aluguel','Marketing','Utilities','Impostos'];
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun'];
+  let id = 1;
+  meses.forEach((m, mi) => {
+    for(let r=0; r<4; r++) {
+      store.transacoes.push({
+        id: id++, tipo:'receita', descricao:`Venda ${m} #${r+1}`,
+        categoria:'Vendas', conta: store.contas[0].id,
+        valor: Math.round(3000 + Math.random()*8000),
+        data: `2025-0${mi+1}-${String(Math.floor(5+Math.random()*20)).padStart(2,'0')}`,
+        obs: ''
+      });
+    }
+    for(let d=0; d<3; d++) {
+      store.transacoes.push({
+        id: id++, tipo:'despesa', descricao:`${cats[d+2]} ${m}`,
+        categoria: cats[d+2], conta: store.contas[0].id,
+        valor: Math.round(1000 + Math.random()*4000),
+        data: `2025-0${mi+1}-${String(Math.floor(5+Math.random()*20)).padStart(2,'0')}`,
+        obs: ''
+      });
+    }
+  });
+
+  const prods = [
+    {nome:'Notebook Dell i5', sku:'NB-001', cat:'Informática', preco:3499, custo:2100, est:12, min:5, forn:'Dell Brasil'},
+    {nome:'Monitor 24"', sku:'MN-002', cat:'Informática', preco:1199, custo:720, est:3, min:5, forn:'Samsung'},
+    {nome:'Teclado Mecânico', sku:'TC-003', cat:'Informática', preco:399, custo:180, est:0, min:3, forn:'Redragon'},
+    {nome:'Mouse Gamer', sku:'MS-004', cat:'Informática', preco:199, custo:85, est:8, min:3, forn:'Logitech'},
+    {nome:'Cadeira Executiva', sku:'CH-005', cat:'Escritório', preco:899, custo:480, est:2, min:3, forn:'Flexform'},
+    {nome:'Impressora HP', sku:'IMP-006', cat:'Escritório', preco:649, custo:380, est:0, min:2, forn:'HP'},
+    {nome:'Headset USB', sku:'HS-007', cat:'Informática', preco:259, custo:110, est:15, min:5, forn:'JBL'},
+    {nome:'Webcam HD', sku:'WC-008', cat:'Informática', preco:329, custo:155, est:1, min:4, forn:'Logitech'},
+  ];
+  store.produtos = prods.map((p, i) => ({id:i+1, ...p}));
+}
+
+/* ===== UTILS ===== */
+function fmtMoeda(v) { return 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtData(d) { if(!d) return '—'; const p=d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+let nextId = 100;
+function newId() { return ++nextId; }
+
+/* ===== NAVIGATION ===== */
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if(n.textContent.trim().toLowerCase().includes(page.substring(0,4))) n.classList.add('active');
+    });
+  }
+  const titles = {dashboard:'Dashboard', relatorios:'Relatórios', contas:'Contas', transacoes:'Transações', fluxo:'Fluxo de Caixa', produtos:'Produtos & Estoque', alertas:'Alertas'};
+  document.getElementById('page-title').innerHTML = (titles[page]||page) + ` <span>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span>`;
+  renderPage(page);
+}
+
+/* ===== MODAL ===== */
+function openModal(id) {
+  if(id === 'modal-transacao') populateContaSelect('t-conta');
+  if(id === 'modal-ajuste') populateProdutoSelect('aj-produto');
+  if(id === 'modal-notif') renderNotifModal();
+  document.getElementById(id).classList.add('open');
+  if(id === 'modal-transacao') {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('t-data').value = today;
+  }
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openQuickAdd() { openModal('modal-transacao'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if(e.target === this) closeModal(this.id);
+  });
+});
+
+/* ===== POPULATE SELECTS ===== */
+function populateContaSelect(selId) {
+  const sel = document.getElementById(selId);
+  sel.innerHTML = store.contas.map(c => `<option value="${c.id}">${c.nome} — ${c.banco}</option>`).join('');
+}
+function populateProdutoSelect(selId) {
+  const sel = document.getElementById(selId);
+  sel.innerHTML = store.produtos.map(p => `<option value="${p.id}">${p.nome} (est: ${p.est})</option>`).join('');
+}
+
+/* ===== SAVE FUNCTIONS ===== */
+function salvarTransacao() {
+  const tipo = document.getElementById('t-tipo').value;
+  const descricao = document.getElementById('t-descricao').value.trim();
+  const valor = parseFloat(document.getElementById('t-valor').value);
+  const data = document.getElementById('t-data').value;
+  const categoria = document.getElementById('t-categoria').value;
+  const contaId = parseInt(document.getElementById('t-conta').value);
+  const obs = document.getElementById('t-obs').value.trim();
+
+  if(!descricao || !valor || !data) { showToast('warn','Atenção','Preencha todos os campos obrigatórios.'); return; }
+
+  const t = {id: newId(), tipo, descricao, valor, data, categoria, conta: contaId, obs};
+  store.transacoes.unshift(t);
+
+  // Atualizar saldo da conta
+  const conta = store.contas.find(c => c.id === contaId);
+  if(conta) {
+    if(tipo === 'receita') conta.saldo += valor;
+    else conta.saldo -= valor;
+  }
+
+  closeModal('modal-transacao');
+  clearForm(['t-descricao','t-valor','t-obs']);
+  showToast('ok','Transação salva',`${tipo === 'receita' ? 'Receita' : 'Despesa'} de ${fmtMoeda(valor)} registrada.`);
+  updateBadges(); updateStats(); renderPage(currentPage());
+}
+
+function salvarProduto() {
+  const nome = document.getElementById('p-nome').value.trim();
+  const sku = document.getElementById('p-sku').value.trim();
+  const cat = document.getElementById('p-categoria').value;
+  const preco = parseFloat(document.getElementById('p-preco').value) || 0;
+  const custo = parseFloat(document.getElementById('p-custo').value) || 0;
+  const est = parseInt(document.getElementById('p-estoque').value) || 0;
+  const min = parseInt(document.getElementById('p-minimo').value) || 5;
+  const forn = document.getElementById('p-fornecedor').value.trim();
+
+  if(!nome || !sku) { showToast('warn','Atenção','Nome e SKU são obrigatórios.'); return; }
+
+  const p = {id: newId(), nome, sku, cat, preco, custo, est, min, forn};
+  store.produtos.push(p);
+
+  checkEstoqueAlertas(p);
+  closeModal('modal-produto');
+  clearForm(['p-nome','p-sku','p-preco','p-custo','p-estoque','p-minimo','p-fornecedor']);
+  showToast('ok','Produto cadastrado',`"${nome}" adicionado ao estoque.`);
+  updateBadges(); renderPage(currentPage());
+}
+
+function salvarConta() {
+  const nome = document.getElementById('c-nome').value.trim();
+  const banco = document.getElementById('c-banco').value;
+  const tipo = document.getElementById('c-tipo').value;
+  const agencia = document.getElementById('c-agencia').value.trim();
+  const numero = document.getElementById('c-numero').value.trim();
+  const saldo = parseFloat(document.getElementById('c-saldo').value) || 0;
+
+  if(!nome) { showToast('warn','Atenção','Informe o nome da conta.'); return; }
+
+  const cores = ['#1976d2','#0097a7','#388e3c','#7b1fa2','#f57c00'];
+  const c = {id: newId(), nome, banco, tipo, agencia, numero, saldo, cor: cores[store.contas.length % cores.length]};
+  store.contas.push(c);
+
+  closeModal('modal-conta');
+  clearForm(['c-nome','c-agencia','c-numero','c-saldo']);
+  showToast('ok','Conta conectada',`Conta "${nome}" adicionada com sucesso.`);
+  renderPage(currentPage());
+}
+
+function salvarAjuste() {
+  const prodId = parseInt(document.getElementById('aj-produto').value);
+  const tipo = document.getElementById('aj-tipo').value;
+  const qtd = parseInt(document.getElementById('aj-qtd').value) || 0;
+  const motivo = document.getElementById('aj-motivo').value.trim();
+
+  if(!qtd) { showToast('warn','Atenção','Informe a quantidade.'); return; }
+
+  const prod = store.produtos.find(p => p.id === prodId);
+  if(!prod) return;
+
+  const antes = prod.est;
+  if(tipo === 'entrada') prod.est += qtd;
+  else if(tipo === 'saida') prod.est = Math.max(0, prod.est - qtd);
+  else prod.est = qtd;
+
+  checkEstoqueAlertas(prod);
+  closeModal('modal-ajuste');
+  clearForm(['aj-qtd','aj-motivo']);
+  showToast('ok','Estoque ajustado',`${prod.nome}: ${antes} → ${prod.est} unidades.`);
+  updateBadges(); renderPage(currentPage());
+}
+
+function clearForm(ids) { ids.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); }
+
+/* ===== ALERTAS DE ESTOQUE ===== */
+function checkEstoqueAlertas(prod) {
+  if(prod.est === 0) {
+    showToast('err','Estoque Zerado!',`"${prod.nome}" está sem estoque!`);
+    addNotif('err','Estoque Zerado',`${prod.nome} está com estoque ZERO.`);
+  } else if(prod.est <= prod.min) {
+    showToast('warn','Estoque Baixo',`"${prod.nome}" está abaixo do mínimo (${prod.est}/${prod.min}).`);
+    addNotif('warn','Estoque Baixo',`${prod.nome}: ${prod.est} unidades (mín: ${prod.min}).`);
+  }
+}
+
+function addNotif(tipo, titulo, msg) {
+  store.notificacoes.unshift({id: newId(), tipo, titulo, msg, lida: false, hora: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+  document.getElementById('notif-dot').style.display = 'block';
+  updateBadges();
+}
+
+function renderNotifModal() {
+  const list = document.getElementById('modal-notif-list');
+  if(!store.notificacoes.length) { list.innerHTML = '<div class="empty-state"><i class="ti ti-bell-off"></i><p>Nenhuma notificação</p></div>'; return; }
+  list.innerHTML = store.notificacoes.map(n => `
+    <div class="alert alert-${n.tipo==='err'?'danger':n.tipo==='warn'?'warning':'success'}" style="margin-bottom:8px">
+      <i class="ti ti-${n.tipo==='err'?'alert-circle':n.tipo==='warn'?'alert-triangle':'check'}"></i>
+      <div class="alert-text">
+        <div class="alert-title">${n.titulo}</div>
+        <div class="alert-desc">${n.msg} · ${n.hora}</div>
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="removerNotif(${n.id})"><i class="ti ti-x"></i></button>
+    </div>`).join('');
+}
+
+function removerNotif(id) {
+  store.notificacoes = store.notificacoes.filter(n => n.id !== id);
+  renderNotifModal();
+  updateBadges();
+  if(!store.notificacoes.length) document.getElementById('notif-dot').style.display = 'none';
+}
+
+/* ===== TOAST ===== */
+function showToast(tipo, titulo, msg) {
+  const panel = document.getElementById('notif-panel');
+  const el = document.createElement('div');
+  el.className = `notif-toast ${tipo==='err'?'err':tipo==='warn'?'warn':'ok'}`;
+  const icon = tipo==='err'?'alert-circle':tipo==='warn'?'alert-triangle':'circle-check';
+  el.innerHTML = `<i class="ti ti-${icon}"></i><div><div class="notif-title">${titulo}</div><div class="notif-msg">${msg}</div></div><i class="ti ti-x notif-close" onclick="this.parentElement.remove()"></i>`;
+  panel.appendChild(el);
+  setTimeout(() => { el.classList.add('leaving'); setTimeout(() => el.remove(), 300); }, 4000);
+}
+
+/* ===== REFRESH ===== */
+function refreshData() {
+  const icon = document.getElementById('refresh-icon');
+  icon.style.transform = 'rotate(360deg)';
+  icon.style.transition = 'transform 0.5s';
+  setTimeout(() => { icon.style.transform = ''; icon.style.transition = ''; }, 500);
+  updateStats(); updateBadges();
+  renderPage(currentPage());
+  showToast('ok','Atualizado','Dados sincronizados com sucesso.');
+}
+
+function currentPage() {
+  const active = document.querySelector('.page.active');
+  return active ? active.id.replace('page-','') : 'dashboard';
+}
+
+/* ===== STATS ===== */
+function updateStats() {
+  const receita = store.transacoes.filter(t=>t.tipo==='receita').reduce((s,t)=>s+t.valor,0);
+  const despesa = store.transacoes.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+t.valor,0);
+  const lucro = receita - despesa;
+  const totalEst = store.produtos.reduce((s,p)=>s+p.est,0);
+
+  const s = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  s('stat-receita', fmtMoeda(receita));
+  s('stat-despesas', fmtMoeda(despesa));
+  s('stat-lucro', fmtMoeda(lucro));
+  s('stat-estoque', totalEst);
+
+  const alertCount = store.produtos.filter(p=>p.est <= p.min).length;
+  const el = document.getElementById('stat-estoque-alerta');
+  if(el) { el.className = 'stat-change ' + (alertCount>0?'down':'up'); el.innerHTML = `<i class="ti ti-${alertCount>0?'alert-triangle':'check'}"></i> ${alertCount} alerta${alertCount!==1?'s':''}`; }
+
+  const margem = receita > 0 ? ((lucro/receita)*100).toFixed(1) : 0;
+  s('rel-margem', margem + '%');
+  const transV = store.transacoes.filter(t=>t.tipo==='receita');
+  s('rel-ticket', fmtMoeda(transV.length ? transV.reduce((s,t)=>s+t.valor,0)/transV.length : 0));
+  s('rel-giro', (store.produtos.length ? (store.transacoes.filter(t=>t.tipo==='despesa'&&t.categoria==='Fornecedores').reduce((s,t)=>s+t.valor,0) / Math.max(1, store.produtos.reduce((s,p)=>s+p.custo*p.est,0) || 1) * 10).toFixed(1) : '0') + 'x');
+
+  const fcEnt = store.contas.reduce((s,c)=>s+c.saldo,0);
+  s('fc-entradas', fmtMoeda(receita));
+  s('fc-saidas', fmtMoeda(despesa));
+  s('fc-saldo', fmtMoeda(fcEnt));
+}
+
+function updateBadges() {
+  const baixo = store.produtos.filter(p=>p.est>0&&p.est<=p.min).length;
+  const zero = store.produtos.filter(p=>p.est===0).length;
+  const total = baixo + zero;
+  const b1 = document.getElementById('badge-estoque');
+  const b2 = document.getElementById('badge-alertas');
+  if(b1) b1.textContent = total;
+  if(b2) b2.textContent = total;
+  const ac = document.getElementById('alert-count-badge');
+  if(ac) { ac.textContent = total; ac.className = 'badge badge-' + (total>0?'danger':'success'); }
+
+  const alZ = document.getElementById('alerta-zero');
+  const alB = document.getElementById('alerta-baixo');
+  const alO = document.getElementById('alerta-ok');
+  if(alZ) alZ.textContent = zero;
+  if(alB) alB.textContent = baixo;
+  if(alO) alO.textContent = store.produtos.filter(p=>p.est>p.min).length;
+}
+
+/* ===== RENDER PAGES ===== */
+function renderPage(page) {
+  if(page === 'dashboard') renderDashboard();
+  else if(page === 'relatorios') renderRelatorios();
+  else if(page === 'contas') renderContas();
+  else if(page === 'transacoes') renderTransacoes();
+  else if(page === 'fluxo') renderFluxo();
+  else if(page === 'produtos') renderProdutos();
+  else if(page === 'alertas') renderAlertas();
+}
+
+/* ----- DASHBOARD ----- */
+function renderDashboard() {
+  updateStats();
+  renderRecentTrans();
+  renderAlertList();
+  renderChartRecDesp();
+  renderChartPizza();
+}
+
+function renderRecentTrans() {
+  const tbody = document.getElementById('tbody-recent');
+  if(!tbody) return;
+  const recent = [...store.transacoes].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,8);
+  tbody.innerHTML = recent.map(t => `
+    <tr>
+      <td>${t.descricao}</td>
+      <td><span class="badge badge-gray">${t.categoria}</span></td>
+      <td>${fmtData(t.data)}</td>
+      <td style="font-weight:600;color:${t.tipo==='receita'?'var(--success2)':'var(--danger2)'}">${t.tipo==='receita'?'+':'-'} ${fmtMoeda(t.valor)}</td>
+      <td><span class="badge badge-${t.tipo==='receita'?'success':'danger'}">${t.tipo==='receita'?'Receita':'Despesa'}</span></td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">Nenhuma transação</td></tr>';
+}
+
+function renderAlertList() {
+  const list = document.getElementById('alert-list');
+  if(!list) return;
+  const prods = store.produtos.filter(p=>p.est<=p.min).slice(0,6);
+  if(!prods.length) { list.innerHTML = '<div class="alert alert-success"><i class="ti ti-circle-check"></i><div class="alert-text"><div class="alert-title">Tudo OK!</div><div class="alert-desc">Estoque dentro dos níveis.</div></div></div>'; return; }
+  list.innerHTML = prods.map(p => `
+    <div class="alert alert-${p.est===0?'danger':'warning'}" style="margin-bottom:8px">
+      <i class="ti ti-${p.est===0?'alert-circle':'alert-triangle'}"></i>
+      <div class="alert-text">
+        <div class="alert-title">${p.nome}</div>
+        <div class="alert-desc">${p.est===0?'Sem estoque!':'Estoque baixo: '+p.est+' unidades (mín: '+p.min+')'}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ----- CHARTS ----- */
+let charts = {};
+
+function destroyChart(id) { if(charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function renderChartRecDesp() {
+  destroyChart('recdesp');
+  const ctx = document.getElementById('chartRecDesp');
+  if(!ctx) return;
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun'];
+  const rec = meses.map((_,i) => store.transacoes.filter(t=>t.tipo==='receita'&&t.data.includes(`-0${i+1}-`)).reduce((s,t)=>s+t.valor,0));
+  const desp = meses.map((_,i) => store.transacoes.filter(t=>t.tipo==='despesa'&&t.data.includes(`-0${i+1}-`)).reduce((s,t)=>s+t.valor,0));
+  charts['recdesp'] = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: meses,
+      datasets:[
+        {label:'Receitas', data:rec, backgroundColor:'rgba(33,150,243,0.7)', borderColor:'#2196f3', borderWidth:1.5, borderRadius:4},
+        {label:'Despesas', data:desp, backgroundColor:'rgba(239,83,80,0.6)', borderColor:'#ef5350', borderWidth:1.5, borderRadius:4}
+      ]
+    },
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#607d8b'},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#607d8b',callback:v=>'R$'+Math.round(v/1000)+'k'},grid:{color:'rgba(255,255,255,0.05)'}}}}
+  });
+}
+
+function renderChartPizza() {
+  destroyChart('pizza');
+  const ctx = document.getElementById('chartPizza');
+  if(!ctx) return;
+  const cats = {};
+  store.transacoes.filter(t=>t.tipo==='despesa').forEach(t => cats[t.categoria] = (cats[t.categoria]||0)+t.valor);
+  const labels = Object.keys(cats);
+  const data = Object.values(cats);
+  const cores = ['#2196f3','#0097a7','#ffd54f','#ef5350','#ab47bc','#26a69a','#66bb6a','#ff7043'];
+  charts['pizza'] = new Chart(ctx, {
+    type:'doughnut',
+    data:{labels, datasets:[{data, backgroundColor:cores, borderWidth:2, borderColor:'#152035', hoverOffset:4}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, cutout:'65%'}
+  });
+  const legend = document.getElementById('pizza-legend');
+  if(legend) legend.innerHTML = labels.map((l,i)=>`<span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:2px;background:${cores[i]};display:inline-block"></span>${l}</span>`).join('');
+}
+
+function renderRelatorios() {
+  destroyChart('barRec'); destroyChart('estCat'); destroyChart('acum');
+  updateStats();
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun'];
+  const rec = meses.map((_,i) => store.transacoes.filter(t=>t.tipo==='receita'&&t.data.includes(`-0${i+1}-`)).reduce((s,t)=>s+t.valor,0));
+  const desp = meses.map((_,i) => store.transacoes.filter(t=>t.tipo==='despesa'&&t.data.includes(`-0${i+1}-`)).reduce((s,t)=>s+t.valor,0));
+
+  const ctxB = document.getElementById('chartBarRec');
+  if(ctxB) charts['barRec'] = new Chart(ctxB, {type:'bar', data:{labels:meses, datasets:[{label:'Receitas', data:rec, backgroundColor:'rgba(33,150,243,0.7)', borderRadius:4},{label:'Despesas', data:desp, backgroundColor:'rgba(239,83,80,0.55)', borderRadius:4}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#607d8b'},grid:{display:false}},y:{ticks:{color:'#607d8b'},grid:{color:'rgba(255,255,255,0.05)'}}}}});
+
+  const catMap = {};
+  store.produtos.forEach(p => catMap[p.cat] = (catMap[p.cat]||0)+p.est);
+  const ctxE = document.getElementById('chartEstCat');
+  if(ctxE) charts['estCat'] = new Chart(ctxE, {type:'pie', data:{labels:Object.keys(catMap), datasets:[{data:Object.values(catMap), backgroundColor:['#2196f3','#0097a7','#ffd54f','#ef5350','#ab47bc'], borderWidth:2, borderColor:'#152035'}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}}});
+
+  let acum = 0;
+  const acumData = meses.map((_,i) => { acum += (rec[i]||0)-(desp[i]||0); return acum; });
+  const ctxA = document.getElementById('chartAcum');
+  if(ctxA) charts['acum'] = new Chart(ctxA, {type:'line', data:{labels:meses, datasets:[{label:'Acumulado', data:acumData, borderColor:'#00e5ff', backgroundColor:'rgba(0,229,255,0.1)', fill:true, tension:0.4, pointBackgroundColor:'#00e5ff', pointRadius:4}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#607d8b'},grid:{display:false}},y:{ticks:{color:'#607d8b'},grid:{color:'rgba(255,255,255,0.05)'}}}}});
+
+  const tbody = document.getElementById('tbody-relatorio');
+  if(tbody) tbody.innerHTML = meses.map((m,i) => {
+    const r = rec[i]||0, d = desp[i]||0, l = r-d, mg = r>0?((l/r)*100).toFixed(1)+'%':'—';
+    return `<tr><td><strong>${m} 2025</strong></td><td style="color:var(--success2)">${fmtMoeda(r)}</td><td style="color:var(--danger2)">${fmtMoeda(d)}</td><td style="color:${l>=0?'var(--success2)':'var(--danger2)'}">${fmtMoeda(l)}</td><td>${mg}</td><td>${store.produtos.reduce((s,p)=>s+p.est,0)} itens</td></tr>`;
+  }).join('');
+}
+
+function renderContas() {
+  const grid = document.getElementById('account-grid');
+  if(!grid) return;
+  grid.innerHTML = store.contas.map(c => `
+    <div class="account-card">
+      <div class="acc-bank"><i class="ti ti-building-bank" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>${c.banco}</div>
+      <div class="acc-name">${c.nome}</div>
+      <div class="acc-balance">${fmtMoeda(c.saldo)}</div>
+      <div class="acc-type">${{corrente:'Conta Corrente',poupanca:'Poupança',investimento:'Investimento',caixa:'Caixa Físico'}[c.tipo]||c.tipo}</div>
+      <div class="acc-status"><span class="badge badge-success"><span class="company-dot" style="margin-right:4px"></span>Ativa</span></div>
+      <div class="acc-stripe" style="background:${c.cor}"></div>
+    </div>`).join('') || '<div class="empty-state"><i class="ti ti-building-bank"></i><p>Nenhuma conta cadastrada</p></div>';
+
+  const sel = document.getElementById('sel-conta-extrato');
+  if(sel) { sel.innerHTML = '<option value="">Todas as contas</option>' + store.contas.map(c=>`<option value="${c.id}">${c.nome}</option>`).join(''); }
+  renderExtrato();
+}
+
+function renderExtrato() {
+  const tbody = document.getElementById('tbody-extrato');
+  if(!tbody) return;
+  const filtro = document.getElementById('sel-conta-extrato')?.value;
+  let trans = [...store.transacoes].sort((a,b)=>b.data.localeCompare(a.data));
+  if(filtro) trans = trans.filter(t=>String(t.conta)===filtro);
+  let saldoRunning = store.contas.find(c=>String(c.id)===filtro||!filtro)?.saldo || 0;
+  tbody.innerHTML = trans.slice(0,15).map(t => {
+    const cont = store.contas.find(c=>c.id===t.conta);
+    return `<tr>
+      <td>${fmtData(t.data)}</td><td>${t.descricao}</td>
+      <td>${cont?cont.nome:'—'}</td>
+      <td><span class="badge badge-${t.tipo==='receita'?'success':'danger'}">${t.tipo==='receita'?'Crédito':'Débito'}</span></td>
+      <td style="color:${t.tipo==='receita'?'var(--success2)':'var(--danger2)'}">${t.tipo==='receita'?'+':'-'} ${fmtMoeda(t.valor)}</td>
+      <td>${fmtMoeda(saldoRunning)}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px">Nenhuma transação</td></tr>';
+}
+
+function renderTransacoes() {
+  filterTransacoes();
+  const selCat = document.getElementById('filter-cat');
+  if(selCat) {
+    const cats = [...new Set(store.transacoes.map(t=>t.categoria))];
+    selCat.innerHTML = '<option value="">Todas categorias</option>' + cats.map(c=>`<option>${c}</option>`).join('');
+  }
+}
+
+function filterTransacoes() {
+  const tbody = document.getElementById('tbody-transacoes');
+  if(!tbody) return;
+  const busca = (document.getElementById('search-trans')?.value||'').toLowerCase();
+  const tipo = document.getElementById('filter-tipo')?.value||'';
+  const cat = document.getElementById('filter-cat')?.value||'';
+
+  let trans = [...store.transacoes].sort((a,b)=>b.data.localeCompare(a.data));
+  if(busca) trans = trans.filter(t=>t.descricao.toLowerCase().includes(busca)||t.categoria.toLowerCase().includes(busca));
+  if(tipo) trans = trans.filter(t=>t.tipo===tipo);
+  if(cat) trans = trans.filter(t=>t.categoria===cat);
+
+  tbody.innerHTML = trans.map(t => {
+    const cont = store.contas.find(c=>c.id===t.conta);
+    return `<tr>
+      <td>${t.descricao}</td>
+      <td><span class="badge badge-gray">${t.categoria}</span></td>
+      <td>${cont?cont.nome:'—'}</td>
+      <td>${fmtData(t.data)}</td>
+      <td><span class="badge badge-${t.tipo==='receita'?'success':'danger'}">${t.tipo==='receita'?'Receita':'Despesa'}</span></td>
+      <td style="font-weight:600;color:${t.tipo==='receita'?'var(--success2)':'var(--danger2)'}">${t.tipo==='receita'?'+':'-'} ${fmtMoeda(t.valor)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="excluirTransacao(${t.id})"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">Nenhuma transação encontrada</td></tr>';
+}
+
+function excluirTransacao(id) {
+  if(!confirm('Excluir esta transação?')) return;
+  store.transacoes = store.transacoes.filter(t=>t.id!==id);
+  updateStats(); filterTransacoes();
+  showToast('ok','Excluído','Transação removida.');
+}
+
+function renderFluxo() {
+  destroyChart('fluxo'); destroyChart('projecao');
+  updateStats();
+
+  const labels = [];
+  const entradas = []; const saidas = [];
+  for(let i=29; i>=0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().split('T')[0];
+    labels.push(d.getDate()+'/'+(d.getMonth()+1));
+    const dayTrans = store.transacoes.filter(t=>t.data===ds);
+    entradas.push(dayTrans.filter(t=>t.tipo==='receita').reduce((s,t)=>s+t.valor,0) + (Math.random()*2000|0));
+    saidas.push(dayTrans.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+t.valor,0) + (Math.random()*1500|0));
+  }
+
+  const ctx = document.getElementById('chartFluxo');
+  if(ctx) charts['fluxo'] = new Chart(ctx, {type:'line', data:{labels, datasets:[
+    {label:'Entradas', data:entradas, borderColor:'#00c853', backgroundColor:'rgba(0,200,83,0.1)', fill:true, tension:0.4, pointRadius:0},
+    {label:'Saídas', data:saidas, borderColor:'#ef5350', backgroundColor:'rgba(239,83,80,0.08)', fill:true, tension:0.4, pointRadius:0}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#607d8b', maxTicksLimit:10}, grid:{display:false}}, y:{ticks:{color:'#607d8b'}, grid:{color:'rgba(255,255,255,0.05)'}}}}});
+
+  const projLabels = Array.from({length:30},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d.getDate()+'/'+(d.getMonth()+1);});
+  let saldo = store.contas.reduce((s,c)=>s+c.saldo,0);
+  const projData = projLabels.map(()=>{ saldo += (Math.random()*3000-1000); return Math.max(0,Math.round(saldo)); });
+  const ctxP = document.getElementById('chartProjecao');
+  if(ctxP) charts['projecao'] = new Chart(ctxP, {type:'line', data:{labels:projLabels, datasets:[{label:'Projeção', data:projData, borderColor:'#00e5ff', backgroundColor:'rgba(0,229,255,0.08)', fill:true, tension:0.4, pointRadius:0, borderDash:[5,3]}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#607d8b', maxTicksLimit:8}, grid:{display:false}}, y:{ticks:{color:'#607d8b'}, grid:{color:'rgba(255,255,255,0.05)'}}}}});
+
+  const listPR = document.getElementById('list-pagar-receber');
+  if(listPR) {
+    const itens = [{tipo:'receber',desc:'Fatura #1234',valor:5800,data:'2025-07-05'},{tipo:'pagar',desc:'Aluguel Julho',valor:3200,data:'2025-07-08'},{tipo:'receber',desc:'Contrato Serv.',valor:12000,data:'2025-07-10'},{tipo:'pagar',desc:'Fornecedor TI',valor:4500,data:'2025-07-15'}];
+    listPR.innerHTML = itens.map(it=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-size:13px;font-weight:500">${it.desc}</div><div style="font-size:11px;color:var(--text3)">${fmtData(it.data)}</div></div>
+      <span style="font-weight:600;color:${it.tipo==='receber'?'var(--success2)':'var(--danger2)'}">${it.tipo==='receber'?'+':'-'} ${fmtMoeda(it.valor)}</span>
+    </div>`).join('');
+  }
+}
+
+function renderProdutos() {
+  filterProdutos();
+}
+
+function filterProdutos() {
+  const tbody = document.getElementById('tbody-produtos');
+  if(!tbody) return;
+  const busca = (document.getElementById('search-prod')?.value||'').toLowerCase();
+  let prods = store.produtos;
+  if(busca) prods = prods.filter(p=>p.nome.toLowerCase().includes(busca)||p.sku.toLowerCase().includes(busca)||p.cat.toLowerCase().includes(busca));
+
+  tbody.innerHTML = prods.map(p => {
+    const pct = Math.min(100, Math.round((p.est / Math.max(1,p.min*3))*100));
+    const status = p.est===0?'danger':p.est<=p.min?'warning':'success';
+    const statusTxt = p.est===0?'Zerado':p.est<=p.min?'Baixo':'Normal';
+    const cor = p.est===0?'var(--danger2)':p.est<=p.min?'var(--warning2)':'var(--success2)';
+    return `<tr>
+      <td><div style="font-weight:500">${p.nome}</div><div style="font-size:11px;color:var(--text3)">${p.forn||'—'}</div></td>
+      <td><code style="font-size:11px;background:var(--surface3);padding:2px 6px;border-radius:4px">${p.sku}</code></td>
+      <td>${p.cat}</td>
+      <td style="color:var(--blue4)">${fmtMoeda(p.preco)}</td>
+      <td>${fmtMoeda(p.custo)}</td>
+      <td>
+        <div class="stock-bar">
+          <div class="bar"><div class="progress"><div class="progress-bar" style="width:${pct}%;background:${cor}"></div></div></div>
+          <div class="stock-num" style="color:${cor}">${p.est}</div>
+        </div>
+      </td>
+      <td><span class="badge badge-${status}">${statusTxt}</span></td>
+      <td><div style="display:flex;gap:6px">
+        <button class="btn btn-outline btn-sm" title="Editar" onclick="editProduto(${p.id})"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-danger btn-sm" title="Excluir" onclick="excluirProduto(${p.id})"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">Nenhum produto encontrado</td></tr>';
+}
+
+function editProduto(id) {
+  const p = store.produtos.find(x=>x.id===id);
+  if(!p) return;
+  openModal('modal-produto');
+  setTimeout(()=>{
+    document.getElementById('p-nome').value = p.nome;
+    document.getElementById('p-sku').value = p.sku;
+    document.getElementById('p-preco').value = p.preco;
+    document.getElementById('p-custo').value = p.custo;
+    document.getElementById('p-estoque').value = p.est;
+    document.getElementById('p-minimo').value = p.min;
+    document.getElementById('p-fornecedor').value = p.forn||'';
+    const oldSave = document.querySelector('#modal-produto .btn-primary');
+    oldSave.onclick = () => {
+      p.nome = document.getElementById('p-nome').value.trim()||p.nome;
+      p.preco = parseFloat(document.getElementById('p-preco').value)||p.preco;
+      p.custo = parseFloat(document.getElementById('p-custo').value)||p.custo;
+      p.est = parseInt(document.getElementById('p-estoque').value)||p.est;
+      p.min = parseInt(document.getElementById('p-minimo').value)||p.min;
+      p.forn = document.getElementById('p-fornecedor').value.trim()||p.forn;
+      closeModal('modal-produto');
+      showToast('ok','Produto atualizado',`"${p.nome}" atualizado com sucesso.`);
+      oldSave.onclick = salvarProduto;
+      renderPage('produtos'); updateBadges();
+    };
+  }, 100);
+}
+
+function excluirProduto(id) {
+  if(!confirm('Excluir este produto?')) return;
+  store.produtos = store.produtos.filter(p=>p.id!==id);
+  filterProdutos(); updateBadges();
+  showToast('ok','Excluído','Produto removido do estoque.');
+}
+
+function renderAlertas() {
+  updateBadges();
+  const list = document.getElementById('alertas-list');
+  if(!list) return;
+  const alertas = store.produtos.filter(p=>p.est<=p.min);
+  if(!alertas.length) { list.innerHTML = '<div class="empty-state"><i class="ti ti-circle-check"></i><p>Nenhum alerta ativo. Todos os estoques estão OK!</p></div>'; return; }
+  list.innerHTML = alertas.map(p => `
+    <div class="alert alert-${p.est===0?'danger':'warning'}" style="margin-bottom:10px;cursor:default">
+      <i class="ti ti-${p.est===0?'alert-circle':'alert-triangle'}" style="font-size:22px"></i>
+      <div class="alert-text">
+        <div class="alert-title">${p.nome} <code style="font-size:11px;background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:4px">${p.sku}</code></div>
+        <div class="alert-desc">${p.est===0?'<strong>ESTOQUE ZERADO</strong> — Produto indisponível para venda!':`Estoque baixo: <strong>${p.est}</strong> unidade(s) restante(s) (mínimo: ${p.min})`}</div>
+        <div style="margin-top:8px"><div class="progress" style="width:200px"><div class="progress-bar" style="width:${Math.min(100,Math.round(p.est/Math.max(1,p.min*2)*100))}%;background:${p.est===0?'var(--danger2)':'var(--warning2)'}"></div></div></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="openModal('modal-ajuste');document.getElementById('aj-produto').value=${p.id}">Repor Estoque</button>
+    </div>`).join('');
+}
+
+function marcarTodosLidos() {
+  store.notificacoes = [];
+  document.getElementById('notif-dot').style.display = 'none';
+  showToast('ok','Notificações','Todas as notificações foram lidas.');
+  updateBadges();
+}
+
+function toggleChartView(el, view) {
+  el.parentElement.querySelectorAll('.mini-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderChartRecDesp();
+}
+
+function exportarRelatorio() {
+  showToast('ok','Exportando...','Relatório sendo gerado para download.');
+}
+
+/* ===== INIT ===== */
+seedData();
+
+// Verificar alertas iniciais
+store.produtos.forEach(p => {
+  if(p.est === 0) addNotif('err','Estoque Zerado',`${p.nome} está com estoque ZERO.`);
+  else if(p.est <= p.min) addNotif('warn','Estoque Baixo',`${p.nome}: ${p.est} unidades (mín: ${p.min}).`);
+});
+
+const today = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('page-date').textContent = today;
+
+updateStats();
+updateBadges();
+renderDashboard();
+renderChartRecDesp();
+renderChartPizza();
+
+// Auto-refresh a cada 30s
+setInterval(() => { updateStats(); updateBadges(); }, 30000);
+</script>
+</body>
+</html>
+</body>
+</html>
